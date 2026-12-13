@@ -522,8 +522,8 @@ textarea {
 }
 
 .wing-tile-mirror.cover-tile {
-  margin: 34px 10px 16px;
-  height: calc(100% - 82px);
+  margin: 10px 10px 14px;
+  height: calc(100% - 58px);
 }
 
 .wing-tile-bar {
@@ -871,39 +871,55 @@ textarea {
   );
 }
 
-/* Dynamic Island */
+/* Dynamic Island (seated inside Waybar safe area, or floating top-center on lockscreen/hidden Waybar) */
 .dynamic-island {
-  position: absolute;
-  top: 34px;
-  z-index: 65;
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
   background: #050507;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #e6ebff;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 10px;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
   transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
 }
 
-.dynamic-island.island-right {
-  right: 14px;
+.dynamic-island.island-inline {
+  position: relative;
+  z-index: 2;
 }
 
-.dynamic-island.island-center {
+.dynamic-island.island-floating {
+  position: absolute;
+  top: 7px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 65;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 .dynamic-island.expanded {
-  height: 26px;
-  padding: 0 11px;
+  height: 24px;
+  padding: 0 10px;
   border-color: var(--om-accent);
+}
+
+.wing-cover-island-inline {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #050507;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .island-camera-dot {
@@ -1597,7 +1613,7 @@ textarea {
 .omarchy-waybar {
   position: relative;
   z-index: 50;
-  height: 30px;
+  height: 34px;
   padding: 0 10px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1617,7 +1633,9 @@ textarea {
 
 .waybar-center {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 8px;
 }
 
 .waybar-right {

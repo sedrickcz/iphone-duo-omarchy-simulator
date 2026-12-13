@@ -11,6 +11,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { useOs } from '../OsContext';
+import { DynamicIsland } from './DynamicIsland';
 import { OmarchyMark } from './OmarchyMark';
 
 export const Waybar: React.FC = () => {
@@ -90,8 +91,9 @@ export const Waybar: React.FC = () => {
         )}
       </div>
 
-      {/* Center: Clock & Date */}
+      {/* Center: Safe-Area Dynamic Island + Clock & Date */}
       <div className="waybar-center">
+        <DynamicIsland inline compact={isCompact} />
         <button
           className="waybar-clock"
           onClick={() => setActiveOverlay(activeOverlay === 'keybinds' ? 'none' : 'keybinds')}

@@ -2,22 +2,17 @@ import React, { useEffect, useState } from 'react';
 import {
   Battery,
   BatteryCharging,
-  Bot,
   Camera,
   Fingerprint,
   FoldHorizontal,
   Lock,
-  Music2,
   Palette,
-  Pause,
-  Play,
-  Signal,
   Sun,
   Volume2,
   Wifi,
 } from 'lucide-react';
-import { PLAYLIST } from '../audio';
 import { useOs } from '../OsContext';
+import { DynamicIsland } from './DynamicIsland';
 import { FlexCyberdeck } from './FlexCyberdeck';
 import { OmarchyMark } from './OmarchyMark';
 import { WallpaperLayer } from './WallpaperLayer';
@@ -50,18 +45,13 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
     system,
     adjustVolume,
     setActiveOverlay,
-    music,
-    togglePlayMusic,
     osd,
     screenshotFlash,
-    activeAgent,
-    openApp,
     windows,
     activeWorkspace,
   } = useOs();
 
   const [now, setNow] = useState(() => new Date());
-  const [islandExpanded, setIslandExpanded] = useState(false);
   const [bootLineCount, setBootLineCount] = useState(1);
 
   useEffect(() => {
@@ -80,7 +70,6 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
 
   const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
-  const currentTrack = PLAYLIST[music.trackIndex];
   const activeWp = theme.wallpapers[wallpaperIndex % theme.wallpapers.length];
   const wsWins = windows.filter((w) => w.workspace === activeWorkspace);
   const leftTile = wsWins[0];
@@ -286,21 +275,19 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
                       <div className="wallpaper-photo-scrim" />
                     </div>
 
-                    {/* Cover Display Waybar + Dynamic Island */}
+                    {/* Cover Display Waybar with inline Dynamic Island */}
                     <div className="wing-waybar-mirror cover">
                       <span className="wing-wb-arch">
                         <OmarchyMark size={11} /> ws {activeWorkspace}
                       </span>
-                      <span className="wing-wb-clock">{timeStr}</span>
+                      <span className="wing-cover-island-inline">
+                        <span className="island-camera-dot" />
+                        <span>A20</span>
+                      </span>
                       <span className="wing-wb-right">
                         <Wifi size={10} />
-                        <Signal size={10} />
                         <Battery size={11} /> {system.battery}%
                       </span>
-                    </div>
-                    <div className="wing-cover-island">
-                      <span className="island-camera-dot" />
-                      <span>A20 Pro</span>
                     </div>
 
                     {leftTile && (
@@ -425,63 +412,9 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
               }`}
               style={{ filter: `brightness(${0.45 + (system.brightness / 100) * 0.55})` }}
             >
-              {/* Dynamic Island */}
-              {booted && !isMidFold && (
-                <div
-                  className={`dynamic-island ${islandExpanded || music.playing ? 'expanded' : ''} ${
-                    posture === 'folded' ? 'island-center' : 'island-right'
-                  }`}
-                  onClick={() => setIslandExpanded((v) => !v)}
-                  title="Dynamic Island — Click to expand"
-                >
-                  <div className="island-camera-dot" />
-                  {music.playing ? (
-                    <div className="island-music">
-                      <div className="island-bars">
-                        {music.spectrum.slice(0, 5).map((v, i) => (
-                          <span key={i} style={{ height: `${Math.max(25, v * 100)}%` }} />
-                        ))}
-                      </div>
-                      <span className="island-track">
-                        {currentTrack.title.replace(/^\d+\.\s*/, '')}
-                      </span>
-                      <button
-                        className="island-play-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          togglePlayMusic();
-                        }}
-                      >
-                        {music.playing ? <Pause size={10} /> : <Play size={10} />}
-                      </button>
-                    </div>
-                  ) : islandExpanded ? (
-                    <div className="island-expanded-info">
-                      <button
-                        className="island-pill-action"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openApp('agent');
-                        }}
-                      >
-                        <Bot size={11} />
-                        <span>{activeAgent}</span>
-                      </button>
-                      <button
-                        className="island-pill-action"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          togglePlayMusic();
-                        }}
-                      >
-                        <Music2 size={11} />
-                        <span>Play</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="island-idle-label">A20 Pro</span>
-                  )}
-                </div>
+              {/* Floating Dynamic Island only on Hyprlock or when Waybar is hidden (otherwise lives inside Waybar safe area!) */}
+              {booted && !isMidFold && (locked || !system.waybarVisible) && (
+                <DynamicIsland compact={posture === 'folded'} />
               )}
 
               {/* Boot Screen */}
