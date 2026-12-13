@@ -1,0 +1,234 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Bot, Send, Sparkles, Terminal } from 'lucide-react';
+import { useOs } from '../../OsContext';
+import { OMARCHY_THEMES, THEME_ORDER } from '../../themes';
+import { ThemeId, WindowInstance } from '../../types';
+
+interface Msg {
+  id: number;
+  role: 'user' | 'agent' | 'tool';
+  text: string;
+}
+
+const AGENTS = ['claude', 'agy', 'codex', 'opencode'];
+let msgSeq = 1;
+
+export const AgentApp: React.FC<{ win: WindowInstance; focused: boolean }> = ({
+  win,
+  focused,
+}) => {
+  const {
+    activeAgent,
+    setActiveAgent,
+    setThemeId,
+    openApp,
+    setPosture,
+    saveFile,
+    setHyprConfig,
+    hyprConfig,
+    updateWindowTitle,
+    togglePlayMusic,
+    music,
+  } = useOs();
+
+  const [agentName, setAgentName] = useState(win.payload?.agent || activeAgent);
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<Msg[]>([
+    {
+      id: msgSeq++,
+      role: 'agent',
+      text: `Omarchy Agentic CLI (${win.payload?.agent || activeAgent}) connected to Hyprland IPC & VFS. Ask me to switch themes, fold into Flex Deck, open tiled apps, tweak gaps, or scaffold code!`,
+    },
+  ]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setActiveAgent(agentName);
+    updateWindowTitle(win.id, `omarchy-agent — ${agentName}`);
+  }, [agentName, setActiveAgent, updateWindowTitle, win.id]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    if (focused) inputRef.current?.focus();
+  }, [focused]);
+
+  const handlePrompt = (raw: string) => {
+    const prompt = raw.trim();
+    if (!prompt) return;
+    const low = prompt.toLowerCase();
+
+    const nextMsgs: Msg[] = [{ id: msgSeq++, role: 'user', text: prompt }];
+
+    // Live OS Action Engine!
+    const matchedTheme = THEME_ORDER.find(
+      (tid) => low.includes(tid) || low.includes(OMARCHY_THEMES[tid].name.toLowerCase())
+    );
+    if (matchedTheme) {
+      setThemeId(matchedTheme as ThemeId);
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ omarchy-theme-set ${matchedTheme}` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: `Switched global Omarchy palette to ${OMARCHY_THEMES[matchedTheme].name}. Waybar, Hyprland borders, Ghostty, Neovim, and btop are now synced.`,
+        }
+      );
+    } else if (low.includes('flex') || low.includes('keyboard') || low.includes('deck')) {
+      setPosture('flex');
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ duo-hingectl set-posture flex` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Hinged iPhone Duo into 90° Flex Cyberdeck posture with tactile Hyprland modifier keyboard below.',
+        }
+      );
+    } else if (low.includes('fold') && !low.includes('unfold')) {
+      setPosture('folded');
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ duo-hingectl set-posture folded` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Folded onto the 5.4" Cover Super Retina XDR display.',
+        }
+      );
+    } else if (low.includes('unfold') || low.includes('tablet')) {
+      setPosture('unfolded');
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ duo-hingectl set-posture unfolded` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Unfolded full 7.6" 2670×1878 Nano-Texture OLED with hinge-snapped Hyprland tiling.',
+        }
+      );
+    } else if (low.includes('gap')) {
+      const num = low.match(/\d+/)?.[0];
+      const nextGap = num ? Math.min(20, Math.max(0, Number(num))) : hyprConfig.gapsIn === 6 ? 12 : 6;
+      setHyprConfig((c) => ({ ...c, gapsIn: nextGap, gapsOut: nextGap + 2 }));
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ hyprctl keyword general:gaps_in ${nextGap}` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: `Updated Hyprland gaps_in to ${nextGap}px and gaps_out to ${nextGap + 2}px.`,
+        }
+      );
+    } else if (low.includes('music') || low.includes('winamp') || low.includes('play')) {
+      openApp('winamp');
+      if (!music.playing) togglePlayMusic();
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ hyprctl dispatch exec omarchy-amp --play` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Launched Omarchy Amp and started the procedural WebAudio synth stream (synced to Dynamic Island).',
+        }
+      );
+    } else if (low.includes('script') || low.includes('create') || low.includes('scaffold')) {
+      const path = '/home/omarchy/projects/duo_status.py';
+      const code = `#!/usr/bin/env python3\n# Generated by ${agentName} on Omarchy Mobile (iPhone Duo)\n\ndef report():\n    return {\n        "device": "iPhone Duo (A20 Pro)",\n        "display": "7.6in 2670x1878 @ 120Hz",\n        "compositor": "Hyprland + Quickshell",\n    }\n\nif __name__ == "__main__":\n    print(report())\n`;
+      saveFile(path, code);
+      openApp('neovim', { file: path });
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `write_file ~/projects/duo_status.py && nvim ~/projects/duo_status.py` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Scaffolded `~/projects/duo_status.py` into the shared VFS and opened it directly in a new Neovim tile.',
+        }
+      );
+    } else if (low.includes('btop') || low.includes('monitor') || low.includes('cpu')) {
+      openApp('btop');
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ hyprctl dispatch exec btop` },
+        { id: msgSeq++, role: 'agent', text: 'Opened btop++ system monitor for Apple A20 Pro.' }
+      );
+    } else if (low.includes('browser') || low.includes('localhost')) {
+      openApp('browser', { url: 'http://localhost:3000' });
+      nextMsgs.push(
+        { id: msgSeq++, role: 'tool', text: `$ chromium http://localhost:3000` },
+        {
+          id: msgSeq++,
+          role: 'agent',
+          text: 'Opened Chromium pointed at live `localhost:3000` (renders ~/projects/webapp/index.html).',
+        }
+      );
+    } else {
+      nextMsgs.push({
+        id: msgSeq++,
+        role: 'agent',
+        text: `[${agentName}] Understood. I have live IPC control over this Omarchy Mobile instance — try asking me to "switch theme to gruvbox", "open flex deck", "scaffold a python script", "set gaps to 12", or "play music".`,
+      });
+    }
+
+    setMessages((prev) => [...prev, ...nextMsgs]);
+    setInput('');
+  };
+
+  return (
+    <div className="agent-app">
+      <div className="agent-tabs">
+        {AGENTS.map((a) => (
+          <button
+            key={a}
+            className={agentName === a ? 'active' : ''}
+            onClick={() => setAgentName(a)}
+          >
+            <Bot size={11} />
+            <span>{a}</span>
+          </button>
+        ))}
+        <span className="agent-status-pill">IPC ONLINE</span>
+      </div>
+
+      <div className="agent-messages" ref={scrollRef}>
+        {messages.map((m) => (
+          <div key={m.id} className={`agent-msg role-${m.role}`}>
+            {m.role === 'tool' && <Terminal size={11} />}
+            <span>{m.text}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="agent-suggestions">
+        {[
+          'Switch theme to Gruvbox',
+          'Scaffold Python script',
+          'Open Flex Deck',
+          'Play Winamp music',
+        ].map((s) => (
+          <button key={s} onClick={() => handlePrompt(s)}>
+            <Sparkles size={10} /> {s}
+          </button>
+        ))}
+      </div>
+
+      <form
+        className="agent-input-bar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handlePrompt(input);
+        }}
+      >
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={`Ask ${agentName} to control Omarchy or write code...`}
+        />
+        <button type="submit" aria-label="Send prompt">
+          <Send size={13} />
+        </button>
+      </form>
+    </div>
+  );
+};
