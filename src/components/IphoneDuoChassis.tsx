@@ -54,7 +54,7 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
 
   const [now, setNow] = useState(() => new Date());
   const [bootLineCount, setBootLineCount] = useState(1);
-  const [coverKbOpen, setCoverKbOpen] = useState(true);
+  const [coverKbOpen, setCoverKbOpen] = useState(false);
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 1000);
