@@ -275,20 +275,18 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
                       <div className="wallpaper-photo-scrim" />
                     </div>
 
-                    {/* Cover Display Waybar with inline Dynamic Island */}
+                    {/* Cover Display Waybar + realistic single top-right corner hole-punch camera */}
                     <div className="wing-waybar-mirror cover">
                       <span className="wing-wb-arch">
                         <OmarchyMark size={11} /> ws {activeWorkspace}
                       </span>
-                      <span className="wing-cover-island-inline">
-                        <span className="island-camera-dot" />
-                        <span>A20</span>
-                      </span>
-                      <span className="wing-wb-right">
+                      <span className="wing-wb-clock">{timeStr}</span>
+                      <span className="wing-wb-right cover-punch-pad">
                         <Wifi size={10} />
                         <Battery size={11} /> {system.battery}%
                       </span>
                     </div>
+                    <div className="duo-cover-camera-punch" aria-hidden="true" />
 
                     {leftTile && (
                       <div className="wing-tile-mirror cover-tile">
@@ -412,7 +410,25 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
               }`}
               style={{ filter: `brightness(${0.45 + (system.brightness / 100) * 0.55})` }}
             >
-              {/* Floating Dynamic Island only on Hyprlock or when Waybar is hidden (otherwise lives inside Waybar safe area!) */}
+              {/* Hardware Camera Optics:
+                  - 5.4" Cover Screen: tiny single top-right corner hole-punch selfie lens
+                  - 7.6" Inner Screen: uninterrupted canvas with faint under-display camera (UDC) pixel-grid patch */}
+              {!isMidFold &&
+                (isFoldedFlat ? (
+                  <div
+                    className="duo-cover-camera-punch"
+                    title="5.4&quot; Cover Display Selfie Camera"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <div
+                    className={`duo-inner-udc ${theme.isLight ? 'on-light' : ''}`}
+                    title="Under-Display FaceTime Camera (UDC)"
+                    aria-hidden="true"
+                  />
+                ))}
+
+              {/* Software Dynamic Island appears on Hyprlock / hidden Waybar only when live activity is active */}
               {booted && !isMidFold && (locked || !system.waybarVisible) && (
                 <DynamicIsland compact={posture === 'folded'} />
               )}

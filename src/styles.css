@@ -871,7 +871,73 @@ textarea {
   );
 }
 
-/* Dynamic Island (seated inside Waybar safe area, or floating top-center on lockscreen/hidden Waybar) */
+/* Real iPhone Duo Camera Hardware Optics:
+   1. 5.4" Cover Screen: single tiny circular corner hole-punch selfie camera
+   2. 7.6" Inner Screen: invisible under-display camera (UDC) with subtle pixel-grid shimmer */
+.duo-cover-camera-punch {
+  position: absolute;
+  top: 11px;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  z-index: 75;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 38% 36%,
+    #2d4276 0%,
+    #0e1629 38%,
+    #040508 72%,
+    #000000 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 2.5px rgba(125, 207, 255, 0.55);
+}
+
+.duo-inner-udc {
+  position: absolute;
+  top: 10px;
+  right: 176px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  z-index: 72;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    radial-gradient(circle at 42% 40%, rgba(45, 70, 120, 0.22) 0%, rgba(10, 12, 18, 0.18) 65%, transparent 100%);
+  opacity: 0.35;
+}
+
+.duo-inner-udc.on-light {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    radial-gradient(circle at 42% 40%, rgba(30, 45, 75, 0.22) 0%, rgba(20, 24, 34, 0.14) 68%, transparent 100%);
+  opacity: 0.52;
+}
+
+.omarchy-waybar.compact {
+  padding-right: 34px;
+}
+
+.wing-wb-right.cover-punch-pad {
+  padding-right: 22px;
+}
+
+/* Software Dynamic Island (live-activity pill when music/media is active) */
 .dynamic-island {
   height: 22px;
   padding: 0 9px;
@@ -907,19 +973,6 @@ textarea {
   height: 24px;
   padding: 0 10px;
   border-color: var(--om-accent);
-}
-
-.wing-cover-island-inline {
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: #050507;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.65);
 }
 
 .island-camera-dot {
