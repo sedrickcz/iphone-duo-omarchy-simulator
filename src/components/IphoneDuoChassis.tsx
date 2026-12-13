@@ -12,6 +12,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { useOs } from '../OsContext';
+import { CompactCoverKeyboard } from './CompactCoverKeyboard';
 import { DynamicIsland } from './DynamicIsland';
 import { FlexCyberdeck } from './FlexCyberdeck';
 import { OmarchyMark } from './OmarchyMark';
@@ -53,6 +54,7 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
 
   const [now, setNow] = useState(() => new Date());
   const [bootLineCount, setBootLineCount] = useState(1);
+  const [coverKbOpen, setCoverKbOpen] = useState(true);
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 1000);
@@ -515,6 +517,14 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
                       </div>
                     </>
                   )}
+
+                  {/* Compact thumb-sized keyboard when closed on 5.4" Cover Display */}
+                  {isFoldedFlat && !isMidFold && (
+                    <CompactCoverKeyboard
+                      open={coverKbOpen}
+                      onToggle={() => setCoverKbOpen((v) => !v)}
+                    />
+                  )}
                 </div>
               )}
 
@@ -553,7 +563,7 @@ export const IphoneDuoChassis: React.FC<Props> = ({ children }) => {
 
               {screenshotFlash && <div className="screenshot-flash" />}
 
-              {booted && !locked && !isMidFold && posture !== 'flex' && (
+              {booted && !locked && !isMidFold && posture !== 'flex' && !(isFoldedFlat && coverKbOpen) && (
                 <div
                   className="duo-gesture-bar"
                   onClick={() => setActiveOverlay('walker')}
